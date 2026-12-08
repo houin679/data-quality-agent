@@ -1,0 +1,5 @@
+.venv/
+data/
+dq_report*.md
+schema.json
+__pycache__/
