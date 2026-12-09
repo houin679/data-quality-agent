@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Data Quality Agent System Architecture",
+    "output": ".archify/architecture-system-architecture-20261209-130117/data-quality-agent.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/houin679/data-quality-agent.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "d6e3ad465b6922f4f4846dcc40d080643a327d47"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "data-user",
+      "type": "external",
+      "label": "Data user",
+      "sublabel": "Analyst or CI runner",
+      "sources": [
+        {"path": "app.py", "line": 16, "end_line": 29},
+        {"path": "dq_agent/cli.py", "line": 43, "end_line": 78}
+      ]
+    },
+    {
+      "id": "streamlit-ui",
+      "type": "frontend",
+      "label": "Streamlit UI",
+      "sublabel": "CSV / XLSX uploads",
+      "sources": [
+        {"path": "app.py", "line": 1, "end_line": 29},
+        {"path": "app.py", "line": 31, "end_line": 79}
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "CLI entry point",
+      "sublabel": "python -m dq_agent.cli",
+      "sources": [
+        {"path": "dq_agent/cli.py", "line": 1, "end_line": 41},
+        {"path": "dq_agent/cli.py", "line": 43, "end_line": 78}
+      ]
+    },
+    {
+      "id": "input-loader",
+      "type": "backend",
+      "label": "Input loader",
+      "sublabel": "CSV, Excel, or Parquet",
+      "sources": [
+        {"path": "dq_agent/cli.py", "line": 20, "end_line": 27},
+        {"path": "app.py", "line": 14, "end_line": 29}
+      ]
+    },
+    {
+      "id": "check-engine",
+      "type": "backend",
+      "label": "Data quality checks",
+      "sublabel": "Nulls, duplicates, outliers, drift, foreign keys",
+      "sources": [
+        {"path": "dq_agent/checks.py", "line": 17, "end_line": 63},
+        {"path": "dq_agent/checks.py", "line": 65, "end_line": 104},
+        {"path": "dq_agent/checks.py", "line": 106, "end_line": 126}
+      ]
+    },
+    {
+      "id": "parent-table",
+      "type": "database",
+      "label": "Parent table",
+      "sublabel": "Optional foreign-key reference",
+      "sources": [
+        {"path": "dq_agent/cli.py", "line": 29, "end_line": 41},
+        {"path": "app.py", "line": 22, "end_line": 29},
+        {"path": "dq_agent/checks.py", "line": 106, "end_line": 126}
+      ]
+    },
+    {
+      "id": "baseline",
+      "type": "database",
+      "label": "Schema baseline",
+      "sublabel": "JSON column / dtype contract",
+      "sources": [
+        {"path": "dq_agent/cli.py", "line": 43, "end_line": 54},
+        {"path": "dq_agent/checks.py", "line": 97, "end_line": 104}
+      ]
+    },
+    {
+      "id": "findings",
+      "type": "security",
+      "label": "Ranked findings",
+      "sublabel": "Severity, detail, suggested fix",
+      "sources": [
+        {"path": "dq_agent/checks.py", "line": 7, "end_line": 14},
+        {"path": "app.py", "line": 31, "end_line": 48},
+        {"path": "dq_agent/cli.py", "line": 29, "end_line": 41}
+      ]
+    },
+    {
+      "id": "report",
+      "type": "backend",
+      "label": "Report generator",
+      "sublabel": "Markdown summary",
+      "sources": [
+        {"path": "dq_agent/report.py", "line": 1, "end_line": 30},
+        {"path": "app.py", "line": 72, "end_line": 79},
+        {"path": "dq_agent/cli.py", "line": 58, "end_line": 78}
+      ]
+    },
+    {
+      "id": "sample-data",
+      "type": "database",
+      "label": "Local sample data",
+      "sublabel": "Customers and orders CSV",
+      "sources": [
+        {"path": "make_sample_data.py", "line": 1, "end_line": 25},
+        {"path": "make_sample_data.py", "line": 27, "end_line": 68}
+      ]
+    },
+    {
+      "id": "pytest",
+      "type": "security",
+      "label": "Pytest suite",
+      "sublabel": "Check behavior verification",
+      "sources": [
+        {"path": "tests/test_checks.py", "line": 1, "end_line": 43}
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Local Python application",
+      "wraps": ["streamlit-ui", "cli", "input-loader", "check-engine", "findings", "report", "pytest"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-ui",
+      "from": "data-user",
+      "to": "streamlit-ui",
+      "label": "Upload dataset",
+      "variant": "emphasis"
+    },
+    {
+      "id": "user-cli",
+      "from": "data-user",
+      "to": "cli",
+      "label": "Run command",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-load",
+      "from": "streamlit-ui",
+      "to": "input-loader",
+      "label": "Read upload",
+      "variant": "default"
+    },
+    {
+      "id": "cli-load",
+      "from": "cli",
+      "to": "input-loader",
+      "label": "Load file",
+      "variant": "default"
+    },
+    {
+      "id": "sample-load",
+      "from": "sample-data",
+      "to": "input-loader",
+      "label": "Local CSV input",
+      "variant": "dashed"
+    },
+    {
+      "id": "loader-check",
+      "from": "input-loader",
+      "to": "check-engine",
+      "label": "DataFrame",
+      "variant": "emphasis"
+    },
+    {
+      "id": "parent-check",
+      "from": "parent-table",
+      "to": "check-engine",
+      "label": "If FK is configured",
+      "variant": "dashed"
+    },
+    {
+      "id": "baseline-check",
+      "from": "baseline",
+      "to": "check-engine",
+      "label": "If baseline is provided",
+      "variant": "dashed"
+    },
+    {
+      "id": "check-findings",
+      "from": "check-engine",
+      "to": "findings",
+      "label": "Finding objects",
+      "variant": "emphasis"
+    },
+    {
+      "id": "findings-report",
+      "from": "findings",
+      "to": "report",
+      "label": "Severity-ranked results",
+      "variant": "emphasis"
+    },
+    {
+      "id": "report-ui",
+      "from": "report",
+      "to": "streamlit-ui",
+      "label": "Download / display",
+      "variant": "default"
+    },
+    {
+      "id": "report-cli",
+      "from": "report",
+      "to": "cli",
+      "label": "Write dq_report.md",
+      "variant": "default"
+    },
+    {
+      "id": "checks-test",
+      "from": "pytest",
+      "to": "check-engine",
+      "label": "Verify behavior",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Entry points",
+      "items": [
+        "Streamlit is interactive; the CLI is suitable for scripts and CI.",
+        "Both routes normalize files into pandas DataFrames."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Quality checks",
+      "items": [
+        "Always run null, duplicate, and IQR-outlier checks.",
+        "Schema drift and foreign-key checks run only when configured."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Outputs",
+      "items": [
+        "The UI shows status, metrics, charts, findings, and a Markdown download.",
+        "The CLI writes Markdown and returns exit 1 for critical or high findings."
+      ]
+    }
+  ]
+}
